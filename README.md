@@ -135,8 +135,8 @@ HTTP(S) 拉取 → 解析 → 归一化 → 源级 exclude → 去重 / 白名�
 | **元素 / URL 规则拆分** | adblock 文本输出默认拆成 `.element.txt` 与 `.url.txt`：元素文件只放 cosmetic 规则，`@@` 放行只写入 URL 文件，订阅方可按需取用；`split: false` 可退回单文件。 |
 | **站点作用域收敛** | `$domain=` 这类「只在指定站点生效」的规则在 hosts / DNS / dnsmasq / SmartDNS / Mihomo / sing-box 上无法保真，**直接丢弃**。放大成整域规则会让阻断误伤、让放行变成整域放行（例如只对某站点生效的 `@@\|\|raw.githubusercontent.com^$domain=...` 曾被放大成整域放行，抵消了对该域名上万条恶意 URL 的拦截）。 |
 | **分流规则的策略语义** | Quantumult X 分流的 `direct` 表示**直连**，不是「不拦截」：写成 `direct` 会把对应流量从代理里摘出去，改变订阅方的分流结果。因此 `@@` 放行、白名单域名只做减法（剔除阻断行），绝不写成 `direct`；`$domain=` 站点作用域与正则域名没有对应写法，同样直接丢弃。`hosts` 里的地址映射（`1.2.3.4 x`）也无法用分流表达，一并丢弃。 |
-| **备用地址 `fallback`** | 主地址打不开时按声明顺序尝试备用地址，全部失败才走 `optional`。只覆盖「打不开」这一阶段（HTTP 4xx/5xx、连接失败、本地文件缺失），**解析阶段的语法错误不会重试**——同一份坏数据重读一遍不会变好。适用于 raw 域名被阻断、镜像抖动、上游换地址；备用地址必须与主地址同为 HTTP 或同为本地路径，重复项与空白项会被忽略。 |
-| **可选输入 `optional`** | 给单个上游声明 `optional: true` 后，读取失败只记录「跳过可选来源」并继续处理其余源，不再让一个源的抖动导致整批产物停止更新。默认关闭以保持严格失败语义，当前用于 Gitflic 单点源 `Bypass Paywalls Clean filter` 与已删除的上游 `xndeye web-ad-rule`。 |
+| **备用地址 `fallback`** | 主地址打不开时按声明顺序尝试备用地址，全部失败才按单源失败处理。只覆盖「打不开」这一阶段（HTTP 4xx/5xx、连接失败、本地文件缺失），**解析阶段的语法错误不会重试**——同一份坏数据重读一遍不会变好。适用于 raw 域名被阻断、镜像抖动、上游换地址；备用地址必须与主地址同为 HTTP 或同为本地路径，重复项与空白项会被忽略。 |
+| **单源失败隔离** | 任一来源读取失败（`optional: true/false` 一样）只记录「跳过」并继续其余来源；只有全部来源都不可用才终止本次运行。`optional` 现在仅用于日志区分，不再改变失败语义。产物可能不完整，运行日志会列出被跳过的来源。 |
 | **浏览器产物裁剪** | `easylist` / `ubo` / `abp` 排除**来自 hosts / DNS 类输入**的纯域名阻断（`exclude: [dns-domain]`），减少与 DNS 产物的重复，也避免超出 jsDelivr 的单文件体积上限。 |
 | **裸域名规则收紧** | 上游（实测 HyperADRules ads 有 17132 条）会把域名列表直接混进 adblock 文件。`ad.qq.com` 这种裸行在客户端是 **URL 子串匹配**，会连 `weread.qq.com`（结尾恰好是 `ad.qq.com`）一起拦掉。产物统一收紧为 `\|\|ad.qq.com^`，只覆盖该域及其子域；单标签（`ads`）、含通配符 / 路径、以及 `match-case` 规则保持原样，避免锚定后彻底失效。该转换记为 REDUCED，需要 `allow-reduction: true` 才会保留。识别逻辑对所有域名类产物（`dns` / `wildcard` / `hosts` / `dnsmasq` / `mihomo` 等）同样生效。 |
 | **星号通配语义** | `wildcard.txt` 每行 `*.domain`，`*` 只匹配子域、**不匹配根域名本身**：`\|\|ad.qq.com^` 会写成 `*.ad.qq.com`，而精确主机（`\|domain\|`）写成裸域名行 `domain`。关键词与正则规则无法用单行星号表达，直接丢弃并计入报告。 |
@@ -221,7 +221,7 @@ java -jar build/libs/adfs-*-all.jar -c config/application.yaml
 - [HyperADRules · malware](https://github.com/Lynricsy/HyperADRules/releases/latest/download/hyper_adrules_malware_adguard.txt)
 - [HyperADRules · allow](https://github.com/Lynricsy/HyperADRules/releases/latest/download/hyper_adrules_allow_adguard.txt)
 - [Telemetry Lists - Aggregated](https://raw.githubusercontent.com/SystemJargon/filters/refs/heads/main/telemetry.txt)
-- [Bypass Paywalls Clean filter](https://gitflic.ru/project/magnolia1234/bypass-paywalls-clean-filters/blob/raw?file=bpc-paywall-filter.txt)（`optional: true`，Gitflic 单点源不可用时不阻断整批产出）
+- [Bypass Paywalls Clean filter](https://gitflic.ru/project/magnolia1234/bypass-paywalls-clean-filters/blob/raw?file=bpc-paywall-filter.txt)（`optional: true`，仅用于日志标记；单源不可用只跳过本次运行）
 
 **DNS / hosts 类（7）**
 
@@ -236,7 +236,7 @@ java -jar build/libs/adfs-*-all.jar -c config/application.yaml
 **中文社区规则（14）**
 
 - [晴雅广告拦截规则](https://raw.githubusercontent.com/rssvcn/qy-Ads-Rule/main/black.txt)
-- `xndeye/web-ad-rule`（上游仓库已删除，`raw` 与 API 均 404，自 2026-11 起以 `optional: true` 跳过；内容由下方同作者的合并列表提供）
+- `xndeye/web-ad-rule`（上游仓库已删除，`raw` 与 API 均 404，读取失败只跳过本次运行；保留 `optional` 仅用于日志标记，内容由下方同作者的合并列表提供）
 - [cjxlist · annoyance](https://raw.githubusercontent.com/cjx82630/cjxlist/master/cjx-annoyance.txt)
 - [TT 拒绝列表](https://raw.githubusercontent.com/A2O-A1/Cat/refs/heads/main/TT%E6%8B%92%E7%BB%9D%E5%88%97%E8%A1%A8%E6%B8%85%E5%8D%95%20(%E6%9B%B4%E6%96%B0%E4%B8%AD).txt)
 - [DD-AD](https://raw.githubusercontent.com/afwfv/DD-AD/refs/heads/release/easylist.txt)
@@ -269,7 +269,7 @@ java -jar build/libs/adfs-*-all.jar -c config/application.yaml
 
 - 上游误报、且只影响个别域名：在对应 `input[].exclude` 中声明（支持域名、`*.域名` 与关键词）；
 - 需要长期放行的通用域名：加入 `adfs.config.rules.whitelist`，所有格式的产物都会在写出前减掉；
-- 只是某个源暂时不可用：把该源设为 `optional: true`，避免它拖停整批产物。
+- 只是某个源暂时不可用：无需额外配置，任意源读取失败都只跳过本次运行；`optional` 仅用于日志标记。
 
 以上都解决不了时，按[反馈](#反馈)里的模板提 issue，记得附上命中的规则行。
 

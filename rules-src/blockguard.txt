@@ -1,0 +1,3 @@
+! Title: BlockGuard local rules
+! Description: Local black/white rules maintained by BlockGuard.
+! Entries: 0 (block 0, allow 0)

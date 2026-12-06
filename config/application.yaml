@@ -48,7 +48,7 @@ adfs:
       dialect: adguard
 
     # 上游仓库已删除(GitHub API 与 raw 均返回 404), 规则集停止维护。
-    # 标为可选源, 避免单点 404 让整批产物停更; 内容由下方同作者的合并列表一并提供。
+    # 保留 optional 标记用于日志; 单源 404 不会让整批产物停更, 内容由下方同作者的合并列表一并提供。
     - name: xndeye web-ad-rule
       path: https://raw.githubusercontent.com/xndeye/web-ad-rule/master/easylist.txt
       type: adblock
@@ -114,7 +114,7 @@ adfs:
       type: adblock
       dialect: adguard
 
-    # Gitflic 单点源, 上游偶发 404(文件重建中), 置为可选避免整批产物停更。
+    # Gitflic 单点源, 上游偶发 404(文件重建中); 单源 404 不会让整批产物停更。
     - name: Bypass Paywalls Clean filter
       path: https://gitflic.ru/project/magnolia1234/bypass-paywalls-clean-filters/blob/raw?file=bpc-paywall-filter.txt
       type: adblock

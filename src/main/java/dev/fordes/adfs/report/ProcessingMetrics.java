@@ -68,7 +68,7 @@ public final class ProcessingMetrics {
         sources.put(name, metrics);
     }
 
-    /** 记录被跳过的可选输入来源, 原因取异常摘要便于排查。 */
+    /** 记录本次运行被跳过的输入来源, 原因取异常摘要便于排查。 */
     public void inputSkipped(String name, String reason) {
         skippedSources.put(name, reason);
     }

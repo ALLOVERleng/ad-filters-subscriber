@@ -95,6 +95,8 @@ public final class ProcessingPipeline {
 
     private void parseInputs(EffectiveConfig config, Path runDir, RuleSpool spool, ProcessingMetrics metrics) {
         int inputIndex = 0;
+        int succeeded = 0;
+        InputException firstFailure = null;
         for (InputSpec input : config.inputs()) {
             long started = System.nanoTime();
             log.debug("开始解析输入源「{}」", input.name());
@@ -131,15 +133,17 @@ public final class ProcessingPipeline {
                         metrics.parsed(entry);
                         spool.accept(entry);
                     });
+                    succeeded++;
                 }
                 metrics.inputFinished(input.name(), session.metrics(metrics.parsedCount() - parsedBefore));
             } catch (InputException exception) {
-                if (!input.optional()) {
-                    throw exception;
+                if (firstFailure == null) {
+                    firstFailure = exception;
                 }
-                // 可选来源: 上游偶发 404/5xx 时跳过该源, 其余来源照常产出, 避免整批产物停止更新。
+                // 单源失败只丢弃本次运行的上游, 其余来源照常产出; optional 仅用于日志区分。
                 metrics.inputSkipped(input.name(), exception.getMessage());
-                log.warn("可选输入源「{}」读取失败, 已跳过: {}", input.name(), exception.getMessage());
+                log.warn("{}输入源「{}」读取失败, 本次运行已跳过: {}",
+                        input.optional() ? "可选" : "必选", input.name(), exception.getMessage());
                 inputIndex++;
                 continue;
             }
@@ -148,6 +152,14 @@ public final class ProcessingPipeline {
             }
             log.info("输入源「{}」解析完成, 耗时 {} ms", input.name(), (System.nanoTime() - started) / 1_000_000);
             inputIndex++;
+        }
+        if (succeeded == 0) {
+            // 单源失败可以跳过, 但全部失败时不能发布空/残缺产物。
+            if (firstFailure == null) {
+                throw new InputException("所有输入源均读取失败 (" + config.inputs().size() + " 个): 没有可用的输入源");
+            }
+            throw new InputException("所有输入源均读取失败 (" + config.inputs().size() + " 个): "
+                    + firstFailure.getMessage(), firstFailure);
         }
     }
 

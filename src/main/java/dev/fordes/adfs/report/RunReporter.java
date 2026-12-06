@@ -28,7 +28,8 @@ public final class RunReporter {
                 formatCount(result.uniqueRules()), formatCount(result.duplicateRules()),
                 formatCount(result.allowOverridden()), formatCount(invalidRules));
         if (!result.skipped().isEmpty()) {
-            log.warn("跳过 {} 个可选来源: {}", formatCount(result.skipped().size()),
+            log.warn("跳过 {} 个来源 (本次运行继续, 产物可能不完整): {}",
+                    formatCount(result.skipped().size()),
                     String.join(", ", result.skipped().keySet()));
         }
 

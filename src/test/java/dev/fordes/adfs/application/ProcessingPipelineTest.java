@@ -231,19 +231,47 @@ final class ProcessingPipelineTest {
     }
 
     @Test
-    void failsFastWhenRequiredInputMissing() throws IOException {
+    void skipsRequiredInputAndKeepsProcessingOtherSources() throws IOException {
         Path valid = temporaryDirectory.resolve("required-main.txt");
         Files.writeString(valid, "0.0.0.0 blocked.example\n", StandardCharsets.UTF_8);
         Path missing = temporaryDirectory.resolve("required-missing.txt");
         Path outputDir = temporaryDirectory.resolve("required-output");
         List<InputSpec> inputs = List.of(
-                new InputSpec("broken", new LocalSource(missing), RuleType.HOSTS, RuleDialect.NONE));
+                new InputSpec("broken", new LocalSource(missing), RuleType.HOSTS, RuleDialect.NONE),
+                new InputSpec("main", new LocalSource(valid), RuleType.HOSTS, RuleDialect.NONE));
         EffectiveConfig base = TestConfigs.create(valid, RuleType.HOSTS, RuleDialect.NONE, outputDir,
                 List.of(TestConfigs.textOutput("hosts.txt", RuleType.HOSTS, RuleDialect.NONE)), false);
         EffectiveConfig config = new EffectiveConfig(base.outputDir(), base.inputLimits(), base.http(), base.rules(),
                 base.conversion(), base.dns(), inputs, base.outputs());
 
-        assertThrows(InputException.class, () -> pipeline().process(config));
+        ProcessingResult result = pipeline().process(config);
+
+        // 必选来源失败也只丢弃该来源，其余来源照常产出。
+        assertEquals(1, result.skipped().size());
+        assertTrue(result.skipped().containsKey("broken"));
+        assertTrue(Files.readString(outputDir.resolve("hosts.txt")).contains("blocked.example"));
+    }
+
+    @Test
+    void failsWhenEveryInputIsUnavailable() throws IOException {
+        Path valid = temporaryDirectory.resolve("required-main.txt");
+        Files.writeString(valid, "0.0.0.0 blocked.example\n", StandardCharsets.UTF_8);
+        Path missingA = temporaryDirectory.resolve("required-missing-a.txt");
+        Path missingB = temporaryDirectory.resolve("required-missing-b.txt");
+        Path outputDir = temporaryDirectory.resolve("required-all-missing");
+        List<InputSpec> inputs = List.of(
+                new InputSpec("broken-a", new LocalSource(missingA), RuleType.HOSTS, RuleDialect.NONE),
+                new InputSpec("broken-b", new LocalSource(missingB), RuleType.HOSTS, RuleDialect.NONE));
+        EffectiveConfig base = TestConfigs.create(valid, RuleType.HOSTS, RuleDialect.NONE, outputDir,
+                List.of(TestConfigs.textOutput("hosts.txt", RuleType.HOSTS, RuleDialect.NONE)), false);
+        EffectiveConfig config = new EffectiveConfig(base.outputDir(), base.inputLimits(), base.http(), base.rules(),
+                base.conversion(), base.dns(), inputs, base.outputs());
+
+        InputException failure = assertThrows(InputException.class, () -> pipeline().process(config));
+
+        // 全部来源失败才终止，错误信息保留首个上游的具体原因。
+        assertTrue(failure.getMessage().contains("所有输入源均读取失败 (2 个"));
+        assertTrue(failure.getMessage().contains("required-missing-a.txt"));
     }
 
     @Test

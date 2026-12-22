@@ -40,10 +40,13 @@ body:
       options:
         - easylist.url.txt
         - easylist.element.txt
+        - easylist.supplement.txt
         - ubo.url.txt
         - ubo.element.txt
+        - ubo.supplement.txt
         - abp.url.txt
         - abp.element.txt
+        - abp.supplement.txt
         - dns.txt
         - hosts.txt
         - dnsmasq.txt

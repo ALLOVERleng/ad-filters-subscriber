@@ -210,14 +210,23 @@ public final class ConfigValidator {
         }
         FileHeaderTemplate.validate(fileHeader, field);
         Set<RuleCategory> exclude = resolveExclude(properties);
+        RuleShape shape = resolveShape(properties);
+        if (shape != RuleShape.ALL && (type != RuleType.ADBLOCK || container != ContainerFormat.TEXT)) {
+            throw new ConfigurationException(
+                    "adfs.output[" + properties.getIndex() + "].shape 仅支持 adblock 文本输出: " + relative);
+        }
         String header = fileHeader.isBlank() ? "" : fileHeader;
         // 未显式声明时: adblock 文本输出默认拆分元素规则/URL 规则, 其它格式保持单文件。
         boolean split = properties.getSplit() == null
                 ? type == RuleType.ADBLOCK && container == ContainerFormat.TEXT
                 : properties.getSplit();
+        if (split && shape != RuleShape.ALL) {
+            throw new ConfigurationException("adfs.output[" + properties.getIndex()
+                    + "].split 与 shape 不能同时声明: " + relative);
+        }
         if (!split) {
             Path path = registerPath(relative, outputDir, paths, properties.getName());
-            return List.of(new OutputSpec(path, type, dialect, container, header, exclude, RuleShape.ALL));
+            return List.of(new OutputSpec(path, type, dialect, container, header, exclude, shape));
         }
         if (type != RuleType.ADBLOCK || container != ContainerFormat.TEXT) {
             throw new ConfigurationException(
@@ -263,6 +272,19 @@ public final class ConfigValidator {
             exclude.add(category);
         }
         return Set.copyOf(exclude);
+    }
+
+    private static RuleShape resolveShape(OutputProperties properties) {
+        String configured = properties.getShape();
+        if (configured == null || configured.isBlank()) {
+            return RuleShape.ALL;
+        }
+        try {
+            return RuleShape.parse(configured);
+        } catch (IllegalArgumentException exception) {
+            throw new ConfigurationException(
+                    "adfs.output[" + properties.getIndex() + "].shape 取值非法: " + configured, exception);
+        }
     }
 
     private static RuleDialect resolveDialect(RuleType type, String configured) {

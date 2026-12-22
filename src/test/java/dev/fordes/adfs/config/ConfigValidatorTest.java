@@ -167,6 +167,42 @@ final class ConfigValidatorTest {
     }
 
     @Test
+    void buildsSingleFileWithDeclaredShapeAndExcludedCategories() throws Exception {
+        Path input = temporaryDirectory.resolve("rules.txt");
+        Files.writeString(input, "0.0.0.0 ads.example\n");
+
+        ConfigValidator standard = validator(
+                temporaryDirectory.resolve("output"), input, "hosts", null,
+                "browser.txt", "adblock", "adguard", null, new RuleProperties(), new PreprocessorProperties(),
+                List.of("dns-domain", "pure-domain"), false, "url");
+        EffectiveConfig config = standard.validate();
+
+        assertEquals(1, config.outputs().size());
+        OutputSpec spec = config.outputs().getFirst();
+        assertEquals(Path.of("browser.txt"), spec.path());
+        assertEquals(RuleShape.URL, spec.shape());
+        assertEquals(Set.of(RuleCategory.DNS_DOMAIN, RuleCategory.PURE_DOMAIN), spec.exclude());
+
+        ConfigValidator conflict = validator(
+                temporaryDirectory.resolve("output"), input, "hosts", null,
+                "browser.txt", "adblock", "adguard", null, new RuleProperties(), new PreprocessorProperties(),
+                List.of(), true, "url");
+        assertThrows(ConfigurationException.class, conflict::validate);
+
+        ConfigValidator wrongType = validator(
+                temporaryDirectory.resolve("output"), input, "hosts", null,
+                "hosts.txt", "hosts", null, null, new RuleProperties(), new PreprocessorProperties(),
+                List.of(), false, "url");
+        assertThrows(ConfigurationException.class, wrongType::validate);
+
+        ConfigValidator unknownShape = validator(
+                temporaryDirectory.resolve("output"), input, "hosts", null,
+                "browser.txt", "adblock", "adguard", null, new RuleProperties(), new PreprocessorProperties(),
+                List.of(), false, "path");
+        assertThrows(ConfigurationException.class, unknownShape::validate);
+    }
+
+    @Test
     void parsesFallbackSourcesAndDropsDuplicates() {
         AdfsProperties adfs = new AdfsProperties();
         adfs.setOutputDir(temporaryDirectory.resolve("output"));
@@ -247,6 +283,24 @@ final class ConfigValidatorTest {
             PreprocessorProperties preprocessor,
             List<String> exclude,
             boolean split) {
+        return validator(outputDir, inputPath, inputType, inputDialect, outputName, outputType, outputDialect,
+                dnsServer, rules, preprocessor, exclude, split, null);
+    }
+
+    private static ConfigValidator validator(
+            Path outputDir,
+            Path inputPath,
+            String inputType,
+            String inputDialect,
+            String outputName,
+            String outputType,
+            String outputDialect,
+            String dnsServer,
+            RuleProperties rules,
+            PreprocessorProperties preprocessor,
+            List<String> exclude,
+            boolean split,
+            String shape) {
         AdfsProperties adfs = new AdfsProperties();
         adfs.setOutputDir(outputDir);
         InputProperties input = new InputProperties(0);
@@ -260,6 +314,7 @@ final class ConfigValidatorTest {
         output.setDialect(outputDialect);
         output.setExclude(exclude);
         output.setSplit(split);
+        output.setShape(shape);
         DnsProperties dns = new DnsProperties();
         dns.setServers(dnsServer == null ? List.of() : List.of(dnsServer));
         return new ConfigValidator(

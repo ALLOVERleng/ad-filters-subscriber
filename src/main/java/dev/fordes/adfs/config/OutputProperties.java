@@ -42,6 +42,15 @@ public final class OutputProperties {
      */
     private Boolean split;
 
+    /**
+     * 单文件输出保留的规则形状：{@code all}（默认）、{@code element} 或 {@code url}。
+     *
+     * <p>仅对 adblock 文本输出有意义，且不能与 {@code split: true} 同时声明。用于生成“只含 URL 规则”
+     * 的变体（例如配合 {@code exclude: [dns-domain, pure-domain]} 产出不重复 DNS 域名的补充订阅），
+     * 而不改动同名的 {@code .url.txt} / {@code .element.txt} 拆分产物。</p>
+     */
+    private String shape;
+
     public OutputProperties(@Parameter int index) {
         this.index = index;
     }

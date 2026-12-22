@@ -13,7 +13,16 @@ import java.util.Optional;
 public enum RuleCategory {
 
     /** DNS 类输入解析出的域名阻断规则（{@code ||domain^}、{@code 0.0.0.0 domain} 等）。 */
-    DNS_DOMAIN("dns-domain");
+    DNS_DOMAIN("dns-domain"),
+
+    /**
+     * 纯域名规则：匹配主体只有域名、没有任何 URL 路径、资源类型、站点作用域、第三方约束或修饰符，
+     * 渲染后就是 {@code ||domain^} / {@code @@||domain^}（含裸域名收紧为域锚的形态）。
+     *
+     * <p>这类规则可由 DNS 层完整表达，与 {@code dns.txt} 重复；用于生成“DNS 补充订阅”时剔除，
+     * 只保留带路径、修饰符、资源类型或站点作用域的 URL 规则。</p>
+     */
+    PURE_DOMAIN("pure-domain");
 
     private final String value;
 

@@ -428,6 +428,41 @@ final class ProcessingPipelineTest {
         assertEquals(1, result.outputs().get(Path.of("browser.url.txt")).filtered());
     }
 
+    @Test
+    void buildsDnsSupplementDroppingPureDomainRules() throws IOException {
+        Path input = temporaryDirectory.resolve("supplement.txt");
+        Files.writeString(input, """
+                ||tracker.example^
+                @@||safe.example^
+                ||ads.example/track.js
+                ||party.example^$third-party
+                @@||api.example^$domain=news.example
+                example.com##.advert
+                """, StandardCharsets.UTF_8);
+        Path outputDir = temporaryDirectory.resolve("supplement-output");
+        List<OutputSpec> outputs = List.of(new OutputSpec(
+                Path.of("browser.supplement.txt"), RuleType.ADBLOCK, RuleDialect.ADGUARD, ContainerFormat.TEXT, "",
+                Set.of(RuleCategory.DNS_DOMAIN, RuleCategory.PURE_DOMAIN), RuleShape.URL));
+        EffectiveConfig base = TestConfigs.create(
+                input, RuleType.ADBLOCK, RuleDialect.ADGUARD, outputDir, outputs, false);
+        RuleConfig rules = new RuleConfig(base.rules().minLength(), base.rules().maxLength(),
+                Set.of("white.example"), base.rules().preprocessor());
+        EffectiveConfig config = new EffectiveConfig(
+                base.outputDir(), base.inputLimits(), base.http(), rules,
+                new ConversionConfig(true, true), base.dns(), base.inputs(), base.outputs());
+
+        pipeline().process(config);
+
+        String supplement = Files.readString(outputDir.resolve("browser.supplement.txt"));
+        assertFalse(supplement.contains("||tracker.example^"));
+        assertFalse(supplement.contains("safe.example"));
+        assertFalse(supplement.contains("white.example"));
+        assertFalse(supplement.contains("##"));
+        assertTrue(supplement.contains("||ads.example/track.js"));
+        assertTrue(supplement.contains("||party.example^$third-party"));
+        assertTrue(supplement.contains("@@||api.example^$domain=news.example"));
+    }
+
     private static ProcessingPipeline pipeline() {
         return new ProcessingPipeline(
                 new FormatRegistry(),

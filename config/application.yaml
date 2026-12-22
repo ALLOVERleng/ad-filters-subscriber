@@ -238,6 +238,30 @@ adfs:
       exclude: [dns-domain]
       split: true
 
+    # DNS 补充订阅：在 URL 分片基础上剔除纯域名规则（||domain^ / @@||domain^ 及无路径的裸域名），
+    # 只保留 DNS 层表达不了的 URL 规则（路径、资源类型、$domain=、$redirect/$removeparam 等修饰符、站点级例外）。
+    # 与 dns.txt 同时订阅时零重复、零纯域名冗余；白名单 @@ 不在此文件重复补写（由 dns.txt 承担）。
+    - name: easylist.supplement.txt
+      type: adblock
+      dialect: adguard
+      split: false
+      shape: url
+      exclude: [dns-domain, pure-domain]
+
+    - name: ubo.supplement.txt
+      type: adblock
+      dialect: ubo
+      split: false
+      shape: url
+      exclude: [dns-domain, pure-domain]
+
+    - name: abp.supplement.txt
+      type: adblock
+      dialect: abp
+      split: false
+      shape: url
+      exclude: [dns-domain, pure-domain]
+
     - name: dns.txt
       type: dns
       dialect: adguard

@@ -38,13 +38,19 @@ adfs:
       type: adblock
       dialect: ubo
       # file-header: "自定义标题：{{name}}"
-      # exclude 可排除整类规则，目前支持 dns-domain（hosts/dns/mihomo/sing-box 类输入产生的
-      # 纯域名阻断）。浏览器列表建议排除：这类规则在浏览器里覆盖不到子域，且会把产物体积推高。
-      # exclude: [dns-domain]
+      # exclude 可排除整类规则：
+      #   dns-domain  —— hosts/dns/mihomo/sing-box 类输入产生的纯域名阻断（浏览器列表建议排除：
+      #                  这类规则在浏览器里覆盖不到子域，且会把产物体积推高）；
+      #   pure-domain —— 渲染后就是 ||domain^ / @@||domain^ 的纯域名规则（含无路径的裸域名、无修饰符，
+      #                  可由 DNS 层完整表达）；配合 shape: url 可生成「DNS 补充订阅」。
+      # exclude: [dns-domain, pure-domain]
       # split 仅适用于 adblock 文本输出：拆成元素规则与 URL 规则两个文件
       # （easylist.txt -> easylist.element.txt + easylist.url.txt），白名单放行只写入 URL 文件。
       # 未声明时 adblock 文本输出默认拆分；显式 split: false 才合并成单文件。
       # split: true
+      # shape 仅适用于 adblock 文本单文件输出（不可与 split: true 同用）：只保留某类形状的规则，
+      # 取值 all（默认）/ element / url。示例：URL 分片剔除纯域名规则，生成与 DNS 规则零重复的补充订阅。
+      # shape: url
 
     - name: dns.txt
       type: dns

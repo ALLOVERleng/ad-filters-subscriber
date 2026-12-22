@@ -1,6 +1,7 @@
 package dev.fordes.adfs.format.adblock;
 
 import dev.fordes.adfs.config.OutputSpec;
+import dev.fordes.adfs.config.RuleCategory;
 import dev.fordes.adfs.config.RuleDialect;
 import dev.fordes.adfs.config.RuleShape;
 import dev.fordes.adfs.config.RuleType;
@@ -225,7 +226,9 @@ public final class AdblockWriter implements RuleWriter {
             return FinishResult.EMPTY;
         }
         // 白名单放行是 URL 规则: 元素规则文件里不应出现 @@||domain^。
-        if (target.shape() != RuleShape.ELEMENT) {
+        // 纯域名规则被排除的输出(如 DNS 补充订阅)也不补写: @@||domain^ 本身是纯域名规则, 已由 dns.txt 承担。
+        if (target.shape() != RuleShape.ELEMENT
+                && !target.exclude().contains(RuleCategory.PURE_DOMAIN)) {
             for (DomainName domain : whitelist) {
                 String exception = "@@||" + domain.value() + "^";
                 byte[] bytes = exception.getBytes(StandardCharsets.UTF_8);

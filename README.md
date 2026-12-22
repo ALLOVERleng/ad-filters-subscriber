@@ -6,9 +6,9 @@
 ![Forks](https://img.shields.io/github/forks/ALLOVERleng/ad-filters-subscriber?style=flat-square)
 
 本仓库是 [fordes123/ad-filters-subscriber](https://github.com/fordes123/ad-filters-subscriber) 的一个**规则订阅实例**：
-GitHub Actions 每 8 小时拉取 **36 个远程上游 + 1 个本地补充列表**，经解析、归一化、去重、格式转换与发布前语法校验，
-产出 **14 个可直接订阅的规则文件**，覆盖 AdGuard、uBlock Origin、Adblock Plus、AdGuard DNS、hosts、dnsmasq、
-星号通配、SmartDNS、Mihomo（Clash）、sing-box 与 Quantumult X 分流。
+GitHub Actions 每 8 小时拉取远程上游并合并本地规则源，经解析、归一化、去重、格式转换与发布前语法校验，
+产出 **17 个可直接订阅的规则文件**，覆盖 AdGuard、uBlock Origin、Adblock Plus、AdGuard DNS、hosts、dnsmasq、
+星号通配、SmartDNS、Mihomo（Clash）、sing-box 与 Quantumult X 分流，并为三种浏览器方言各提供一份**DNS 补充订阅**。
 
 产物只发布到 `release` 分支，`main` 分支只保留生成器与配置，**不手工编辑产物**。
 
@@ -35,24 +35,28 @@ GitHub Actions 每 8 小时拉取 **36 个远程上游 + 1 个本地补充列表
 
 | 文件 | 格式 | 说明 | 体积 | GitHub | ghproxy | jsDelivr |
 |------|:-----|:-----|-----:|:------:|:-------:|:--------:|
-| `easylist.url.txt`     | AdGuard | URL / 网络请求规则 | 25.0 MiB | [link][easylist-url-raw] | [link][easylist-url-ghproxy] | —（超 20 MB） |
-| `easylist.element.txt` | AdGuard | 元素隐藏 / 样式规则 | 8.8 MiB | [link][easylist-element-raw] | [link][easylist-element-ghproxy] | [link][easylist-element-jsdelivr] |
-| `ubo.url.txt`          | uBO | URL / 网络请求规则 | 24.7 MiB | [link][ubo-url-raw] | [link][ubo-url-ghproxy] | —（超 20 MB） |
-| `ubo.element.txt`      | uBO | 元素隐藏规则 | 6.4 MiB | [link][ubo-element-raw] | [link][ubo-element-ghproxy] | [link][ubo-element-jsdelivr] |
-| `abp.url.txt`          | ABP | URL / 网络请求规则 | 24.4 MiB | [link][abp-url-raw] | [link][abp-url-ghproxy] | —（超 20 MB） |
-| `abp.element.txt`      | ABP | 元素隐藏规则 | 5.3 MiB | [link][abp-element-raw] | [link][abp-element-ghproxy] | [link][abp-element-jsdelivr] |
-| `dns.txt`              | AdGuard DNS | 纯域名阻断（`\|\|domain^`） | 20.6 MiB | [link][dns-raw] | [link][dns-ghproxy] | —（超 20 MB） |
-| `hosts.txt`            | hosts | `0.0.0.0 domain` | 24.2 MiB | [link][hosts-raw] | [link][hosts-ghproxy] | —（超 20 MB） |
-| `dnsmasq.txt`          | dnsmasq | `address=/domain/` | 26.5 MiB | [link][dnsmasq-raw] | [link][dnsmasq-ghproxy] | —（超 20 MB） |
-| `wildcard.txt`         | 星号通配 | 每行 `*.domain` | 19.7 MiB | [link][wildcard-raw] | [link][wildcard-ghproxy] | —（已接近上限） |
-| `smartdns.txt`         | SmartDNS | `address /domain/#` | 26.8 MiB | [link][smartdns-raw] | [link][smartdns-ghproxy] | —（超 20 MB） |
-| `clash.yaml`           | Mihomo | 域名规则集（YAML `payload` 列表） | 24.3 MiB | [link][clash-raw] | [link][clash-ghproxy] | —（超 20 MB） |
-| `sing-box.json`        | sing-box | 规则集（JSON） | 35.0 MiB | [link][sing-box-raw] | [link][sing-box-ghproxy] | —（超 20 MB） |
-| `quantumult-x.conf`    | Quantumult X | 分流规则 `host\|host-suffix\|host-keyword, 值, reject` | 34.2 MiB | [link][quantumultx-raw] | [link][quantumultx-ghproxy] | —（超 20 MB） |
+| `easylist.url.txt`     | AdGuard | URL / 网络请求规则（全量） | 29.2 MiB | [link][easylist-url-raw] | [link][easylist-url-ghproxy] | —（超 20 MB） |
+| `easylist.element.txt` | AdGuard | 元素隐藏 / 样式规则 | 9.3 MiB | [link][easylist-element-raw] | [link][easylist-element-ghproxy] | [link][easylist-element-jsdelivr] |
+| `easylist.supplement.txt` | AdGuard | **DNS 补充订阅**：URL 规则剔除纯域名规则 | 17.8 MiB | [link][easylist-supplement-raw] | [link][easylist-supplement-ghproxy] | [link][easylist-supplement-jsdelivr] |
+| `ubo.url.txt`          | uBO | URL / 网络请求规则（全量） | 28.8 MiB | [link][ubo-url-raw] | [link][ubo-url-ghproxy] | —（超 20 MB） |
+| `ubo.element.txt`      | uBO | 元素隐藏规则 | 6.6 MiB | [link][ubo-element-raw] | [link][ubo-element-ghproxy] | [link][ubo-element-jsdelivr] |
+| `ubo.supplement.txt`   | uBO | **DNS 补充订阅**：URL 规则剔除纯域名规则 | 17.4 MiB | [link][ubo-supplement-raw] | [link][ubo-supplement-ghproxy] | [link][ubo-supplement-jsdelivr] |
+| `abp.url.txt`          | ABP | URL / 网络请求规则（全量） | 28.6 MiB | [link][abp-url-raw] | [link][abp-url-ghproxy] | —（超 20 MB） |
+| `abp.element.txt`      | ABP | 元素隐藏规则 | 5.4 MiB | [link][abp-element-raw] | [link][abp-element-ghproxy] | [link][abp-element-jsdelivr] |
+| `abp.supplement.txt`   | ABP | **DNS 补充订阅**：URL 规则剔除纯域名规则 | 17.1 MiB | [link][abp-supplement-raw] | [link][abp-supplement-ghproxy] | [link][abp-supplement-jsdelivr] |
+| `dns.txt`              | AdGuard DNS | 纯域名阻断（`\|\|domain^`） | 24.2 MiB | [link][dns-raw] | [link][dns-ghproxy] | —（超 20 MB） |
+| `hosts.txt`            | hosts | `0.0.0.0 domain` | 28.4 MiB | [link][hosts-raw] | [link][hosts-ghproxy] | —（超 20 MB） |
+| `dnsmasq.txt`          | dnsmasq | `address=/domain/` | 31.0 MiB | [link][dnsmasq-raw] | [link][dnsmasq-ghproxy] | —（超 20 MB） |
+| `wildcard.txt`         | 星号通配 | 每行 `*.domain` | 23.2 MiB | [link][wildcard-raw] | [link][wildcard-ghproxy] | —（超 20 MB） |
+| `smartdns.txt`         | SmartDNS | `address /domain/#` | 31.3 MiB | [link][smartdns-raw] | [link][smartdns-ghproxy] | —（超 20 MB） |
+| `clash.yaml`           | Mihomo | 域名规则集（YAML `payload` 列表） | 28.5 MiB | [link][clash-raw] | [link][clash-ghproxy] | —（超 20 MB） |
+| `sing-box.json`        | sing-box | 规则集（JSON） | 40.7 MiB | [link][sing-box-raw] | [link][sing-box-ghproxy] | —（超 20 MB） |
+| `quantumult-x.conf`    | Quantumult X | 分流规则 `host\|host-suffix\|host-keyword, 值, reject` | 39.8 MiB | [link][quantumultx-raw] | [link][quantumultx-ghproxy] | —（超 20 MB） |
 
 > [!NOTE]
-> 14 个产物中只有 3 个 `*.element.txt` 小于 20 MB；其余 11 个已超过或逼近 jsDelivr 单文件上限，
-> 请使用 GitHub 直链或 ghproxy。体积随上游增长，实际大小以 `release` 分支为准。
+> 体积为 2026-12-22 最近一次构建的实测值，随上游增删浮动，以 `release` 分支为准。
+> 17 个产物中只有 6 个（3 个 `*.element.txt` + 3 个 `*.supplement.txt`）小于 20 MB；
+> 其余 11 个已超过或逼近 jsDelivr 单文件上限，请使用 GitHub 直链或 ghproxy。
 
 > [!IMPORTANT]
 > `dns.txt` 与 `hosts.txt` 可能包含 `<IP> <domain>` 形式的**地址映射行**（来自 hosts 类上游），与 `||domain^` 并存。
@@ -64,15 +68,49 @@ GitHub Actions 每 8 小时拉取 **36 个远程上游 + 1 个本地补充列表
 （`exclude: [dns-domain]`）不会写进去——它们在浏览器里既无法覆盖全部子域，又会把文件撑到超出 jsDelivr 的 20 MB 上限。
 因此**浏览器列表 + 一份域名列表**才是完整组合。
 
+#### 工具选型与配合建议
+
+核心分工：**域名级拦截与域名级放行归 DNS；DNS 表达不了的规则归浏览器扩展。**
+
+| 能力 | DNS 拦截（`dns.txt` 等域名列表） | 浏览器扩展（`*.url.txt` / `*.supplement.txt` / `*.element.txt`） |
+|:-----|:---------------------------------|:----------------------------------------------------------------|
+| 匹配对象 | 查询的域名 / 主机名 | 完整请求 URL、资源类型、第三方上下文、页面 DOM |
+| 可表达 | `\|\|domain^` 阻断（含子域）、`@@\|\|domain^` 放行、`$important` | 路径 / 正则 / 关键字、`$third-party`、`$script`/`$image`/`$xhr`/`$document` 等资源类型、`$domain=` 站点作用域、`$redirect`/`$removeparam`/`$csp`/`$replace`、`$badfilter`、元素隐藏 `##`/`#@#`/`#?#`/`#$#`/`#%#`、`##+js()` |
+| 生效范围 | 浏览器 + 其它应用 + 手机热点，解析前阻断 | 仅该浏览器内，页面请求 / 渲染阶段生效 |
+| 性能特征 | 按域名后缀查询，近乎常量时间 | 每条网络规则都参与 URL 匹配；规则数越多内存 / 耗时越高 |
+| 盲区 | 看不到路径 / 参数 / 资源类型 / 页面来源；IP 直连、DoH/DoT 绕行、应用自带 DNS 不经过它 | 不覆盖非浏览器流量；同源 / 内联元素需元素规则隐藏 |
+
+基于这套分工的配合方式：
+
+1. **能启动 DNS 拦截时（推荐）**：DNS 侧订阅 `dns.txt`（或对应引擎的域名列表，二选一），扩展侧订阅
+   `<方言>.element.txt` + **`<方言>.supplement.txt`**。`*.supplement.txt` 就是为此设计的：它从 URL 分片里
+   **剔除全部纯域名规则**（`||domain^`、`@@||domain^`、无路径 / 无修饰符的裸域名，且不再补写白名单 `@@`），
+   只保留 DNS 层无法表达的 URL 规则。三份文件各司其职：**元素隐藏、URL 级拦截、域名级拦截/放行**，
+   与 `dns.txt` 没有域名级重复，扩展内存和匹配耗时最低，同时覆盖最容易漏的页面内残留。
+2. **不使用 DNS 时**：扩展订阅 `<方言>.url.txt` + `<方言>.element.txt`。`*.url.txt` 是完整的 URL 规则
+   （含纯域名规则）；它和 `dns.txt` 专项不联合订阅，因为彼此有大量重复（adblock 上游自带的 `||domain^`
+   与 `dns.txt` 约 48.5 万条重叠），同时订阅只是重复匹配。
+3. **不要再叠加“DNS 格式”的第三方列表到扩展**：HaGeZi、1Hosts、OISD、AdGuard DNS filter 等是域名级列表，
+   归 DNS 层；把它们再导入 uBO / AdGuard 扩展只会与 `dns.txt` 重复。反过来，浏览器扩展也只选一份对应方言
+   的产物：`easylist.*`（AdGuard）、`ubo.*`（uBO）、`abp.*`（ABP），不同时混装。
+4. **白名单 / 放行同步**：`rules.whitelist` 的域名在 `dns.txt` 中写成 `@@||domain^`（也可由 BlockGuard 本地
+   白名单加入），扩展侧只保留带修饰符或页面作用域的例外（如 `@@||api.example^$domain=news.example`）。
+   不要再在 `hosts.txt` / `dnsmasq.txt` / `clash.yaml` / `quantumult-x.conf` 上期待 `@@` 生效——它们无法表达放行。
+5. **覆盖率最大化**：DNS 先拦截请求本身（覆盖所有应用与浏览器），扩展负责 DNS 之后的“残余”——元素隐藏、
+   同源/内联广告、放行后仍需要的路径级或参数清理规则。新增规则时先问“只涉及域名吗？”：是则走 DNS 列表；
+   否则保留在 URL 规则。
+
 | 使用场景 | 推荐订阅 | 说明 | 支持放行 / 例外 |
 |:---------|:---------|:-----|:---------------:|
-| **AdGuard 客户端**（桌面 / 移动端 / 浏览器扩展） | `easylist.url.txt` + `easylist.element.txt` + `dns.txt` | 前两份负责 URL 级拦截与元素隐藏，`dns.txt` 补齐纯域名阻断 | 是（由 `dns.txt` 承担） |
-| **uBlock Origin**（Firefox / Brave） | `ubo.url.txt` + `ubo.element.txt` + `dns.txt` | uBO 原生语法；`dns.txt` 同为 AdGuard 语法，可直接作为过滤器导入 | 是 |
-| **Adblock Plus** | `abp.url.txt` + `abp.element.txt` + `dns.txt` | ABP 原生语法 | 是 |
+| **已启用 DNS 拦截（推荐组合）** | `dns.txt` + `<方言>.element.txt` + `<方言>.supplement.txt` | 域名级拦截/放行由 DNS 承担；补充订阅只保留路径、修饰符、站点作用域等 DNS 无法表达的 URL 规则，零域名级重复、体积最小 | 是（`dns.txt` 承担域名级放行） |
+| **不使用 DNS** | `<方言>.url.txt` + `<方言>.element.txt` | 全量 URL 规则；与 `dns.txt` 同时订阅时约 48.5 万条纯域名规则重复 | 是（`@@` 在 URL 文件中） |
+| **AdGuard 扩展**（桌面 / 移动端 / 浏览器扩展） | `easylist.url.txt` 或 `easylist.supplement.txt` + `easylist.element.txt`，加 `dns.txt` | 按是否启用 DNS 从 url / supplement 中选一份 | 是 |
+| **uBlock Origin**（Firefox / Brave） | `ubo.url.txt` 或 `ubo.supplement.txt` + `ubo.element.txt`，加 `dns.txt` | uBO 原生语法 | 是 |
+| **Adblock Plus** | `abp.url.txt` 或 `abp.supplement.txt` + `abp.element.txt`，加 `dns.txt` | ABP 原生语法 | 是 |
 | AdGuard Home / 路由器插件（域名级） | `dns.txt` | 只有域名维度，粒度比其他产物粗，但体积最小 | 是 |
 | Pi-hole / 路由器 hosts 方案 | `hosts.txt` | 域名级，兼容性最好 | 否 |
 | dnsmasq | `dnsmasq.txt` | 原生 `address=/domain/` 语法 | 否 |
-| Blocky / Technitium 等星号通配方案 | `wildcard.txt` | 每行 `*.domain`，**只覆盖子域**，根域需由 `dns.txt` / `hosts.txt` 补 | 否 |
+| Blocky / Technitium 等星号通配方案 | `wildcard.txt` | 每行 `*.domain`，**只覆盖子域**，根域需由 `dns.txt` / `hosts.txt` 补；`*` 只匹配子域 | 否 |
 | SmartDNS | `smartdns.txt` | 原生 `address /domain/#` 语法 | 否 |
 | Mihomo / Clash.Meta | `clash.yaml` | 域名规则集（YAML） | 否 |
 | sing-box | `sing-box.json` | 规则集（JSON） | 否 |
@@ -84,21 +122,25 @@ GitHub Actions 每 8 小时拉取 **36 个远程上游 + 1 个本地补充列表
 > 同一份白名单在不同产物里结果不同。**需要放行某个子域时请改用 `dns.txt`。**
 
 > [!NOTE]
-> 浏览器产物只剔除**来自 hosts / DNS 类输入**的纯域名阻断（`exclude: [dns-domain]`）。adblock 类上游自带的
-> `||domain^` 规则仍会保留，因此浏览器列表与 `dns.txt` 有大量重叠（当前版本约 48.5 万条），按上表组合订阅时属预期行为。
+> `*.supplement.txt` 的判定按“规则语义”而不是“文本字符串”：凡是不含路径、资源类型、`$domain=`、
+> 第三方/修饰符 / `$important`、`match-case` 的域名阻断或放行（含 adblock 上游的 `||domain^` 与裸域名）都视为
+> 纯域名规则并剔除；`*.url.txt` 只剔除来自 hosts / DNS 类输入的纯域名阻断（`exclude: [dns-domain]`），
+> adblock 上游自带的 `||domain^` 仍保留，因此 `*.url.txt` 与 `dns.txt` 有大量重叠（当前约 48.5 万条），
+> 而 `*.supplement.txt` 与 `dns.txt` 没有域名级重叠。
 
 > [!NOTE]
 > 已经是域名级方案（AdGuard Home、Pi-hole、dnsmasq、SmartDNS、Mihomo、sing-box、Quantumult X）时，**只订一份对应的域名列表**即可，
-> 再叠加其它域名列表只会增加重复规则。浏览器方案同理，`ubo.*` 与 `abp.*` 不要和 `easylist.*` 同时订阅。
+> 再叠加其它域名列表只会增加重复规则。浏览器方案同理，`ubo.*` 与 `abp.*` 不要和 `easylist.*` 同时订阅，`*.url.txt` 与 `*.supplement.txt` 也不要同时订阅。
 
 ### 关于体积与粒度
 
 | 取舍 | 表现 | 原因 |
 |:-----|:-----|:-----|
-| 浏览器产物不含纯域名阻断 | `easylist` / `ubo` / `abp` 体积可控 | 纯域名阻断在 DNS 类产物里已完整覆盖，浏览器侧再写一遍只是翻倍 |
+| 浏览器产物不含 DNS 类输入纯域名阻断 | `easylist` / `ubo` / `abp` 体积可控 | 纯域名阻断在 DNS 类产物里已完整覆盖，浏览器侧再写一遍只是翻倍 |
+| DNS 补充订阅比 URL 全量小约 11 MiB | `*.supplement.txt` 约 17–18 MiB，`*.url.txt` 约 28–29 MiB，可进 jsDelivr | 从 URL 分片剔除全部纯域名规则（约占四成），只留 DNS 无法表达的 URL 规则 |
 | `wildcard.txt` 不覆盖根域 | 每个域名只需一行，体积最小 | 后缀规则统一写成 `*.domain`，`*` 只匹配子域，根域需由 `dns.txt` / `hosts.txt` 补齐；精确主机仍以裸域名行保留 |
 | 站点限定规则被丢弃 | hosts / DNS 产物条数少于浏览器产物 | `$domain=` 无法在域名格式里保真，放大成整域会误伤 |
-| 超限产物不提供 jsDelivr | 除 3 个 `*.element.txt` 外，其余 11 个只有 GitHub / ghproxy 两种取用方式 | 单文件体积在 20–35 MiB 之间，均已超过或逼近 jsDelivr 的单文件 20 MB 上限 |
+| 超限产物不提供 jsDelivr | 除 3 个 `*.element.txt` 与 3 个 `*.supplement.txt` 外，其余 11 个只有 GitHub / ghproxy 两种取用方式 | 单文件体积在 23–41 MiB 之间，均已超过或逼近 jsDelivr 的单文件 20 MB 上限 |
 
 ## 产物是怎么来的
 
@@ -132,12 +174,13 @@ HTTP(S) 拉取 → 解析 → 归一化 → 源级 exclude → 去重 / 白名�
 | **白名单写出前减法** | 白名单域名不再「先写阻断再补 `@@`」，而是在渲染前删除阻断规则。hosts / dnsmasq / Mihomo / sing-box 本身无法表达放行，只有做减法才能与 AdGuard 侧结果一致。`dns.txt` 例外：末尾会补写 `@@\|\|domain^`，用于与订阅方本地的其它规则源共存时显式放行。 |
 | **源级排除 `exclude`** | 可为单个上游声明排除项，用于隔离上游误报。当前用于 `1Hosts Lite` 对 GitHub 加速网关（`gh-proxy.com` / `gh-proxy.org`）的整域误杀。 |
 | **发布前语法校验** | 见上一步：严格校验的格式剔除非法行，其余只做通用检查，避免误杀合法的透传行。 |
-| **元素 / URL 规则拆分** | adblock 文本输出默认拆成 `.element.txt` 与 `.url.txt`：元素文件只放 cosmetic 规则，`@@` 放行只写入 URL 文件，订阅方可按需取用；`split: false` 可退回单文件。 |
+| **元素 / URL 规则拆分** | adblock 文本输出默认拆成 `.element.txt` 与 `.url.txt`：元素文件只放 cosmetic 规则，`@@` 放行只写入 URL 文件，订阅方可按需取用；`split: false` 可退回单文件（可再用 `shape: all\|element\|url` 只保留单一形状）。 |
 | **站点作用域收敛** | `$domain=` 这类「只在指定站点生效」的规则在 hosts / DNS / dnsmasq / SmartDNS / Mihomo / sing-box 上无法保真，**直接丢弃**。放大成整域规则会让阻断误伤、让放行变成整域放行（例如只对某站点生效的 `@@\|\|raw.githubusercontent.com^$domain=...` 曾被放大成整域放行，抵消了对该域名上万条恶意 URL 的拦截）。 |
 | **分流规则的策略语义** | Quantumult X 分流的 `direct` 表示**直连**，不是「不拦截」：写成 `direct` 会把对应流量从代理里摘出去，改变订阅方的分流结果。因此 `@@` 放行、白名单域名只做减法（剔除阻断行），绝不写成 `direct`；`$domain=` 站点作用域与正则域名没有对应写法，同样直接丢弃。`hosts` 里的地址映射（`1.2.3.4 x`）也无法用分流表达，一并丢弃。 |
 | **备用地址 `fallback`** | 主地址打不开时按声明顺序尝试备用地址，全部失败才按单源失败处理。只覆盖「打不开」这一阶段（HTTP 4xx/5xx、连接失败、本地文件缺失），**解析阶段的语法错误不会重试**——同一份坏数据重读一遍不会变好。适用于 raw 域名被阻断、镜像抖动、上游换地址；备用地址必须与主地址同为 HTTP 或同为本地路径，重复项与空白项会被忽略。 |
 | **单源失败隔离** | 任一来源读取失败（`optional: true/false` 一样）只记录「跳过」并继续其余来源；只有全部来源都不可用才终止本次运行。`optional` 现在仅用于日志区分，不再改变失败语义。产物可能不完整，运行日志会列出被跳过的来源。 |
 | **浏览器产物裁剪** | `easylist` / `ubo` / `abp` 排除**来自 hosts / DNS 类输入**的纯域名阻断（`exclude: [dns-domain]`），减少与 DNS 产物的重复，也避免超出 jsDelivr 的单文件体积上限。 |
+| **DNS 补充订阅** | `easylist.supplement.txt` / `ubo.supplement.txt` / `abp.supplement.txt` 由 `shape: url` + `exclude: [dns-domain, pure-domain]` 生成：从 URL 分片里剔除**所有纯域名规则**（规则主体只有域名、无路径 / 资源类型 / 站点作用域 / 修饰符 / `$important` / `match-case`，含 adblock 上游的 `\|\|domain^`、`@@\|\|domain^` 与可收紧为域锚的裸域名），只保留 DNS 层无法表达的 URL 规则；此类输出也不会再补写白名单 `@@\|\|domain^`。与 `dns.txt` 同时订阅时无域名级重复，约 17–18 MiB，可走 jsDelivr。 |
 | **裸域名规则收紧** | 上游（实测 HyperADRules ads 有 17132 条）会把域名列表直接混进 adblock 文件。`ad.qq.com` 这种裸行在客户端是 **URL 子串匹配**，会连 `weread.qq.com`（结尾恰好是 `ad.qq.com`）一起拦掉。产物统一收紧为 `\|\|ad.qq.com^`，只覆盖该域及其子域；单标签（`ads`）、含通配符 / 路径、以及 `match-case` 规则保持原样，避免锚定后彻底失效。该转换记为 REDUCED，需要 `allow-reduction: true` 才会保留。识别逻辑对所有域名类产物（`dns` / `wildcard` / `hosts` / `dnsmasq` / `mihomo` 等）同样生效。 |
 | **星号通配语义** | `wildcard.txt` 每行 `*.domain`，`*` 只匹配子域、**不匹配根域名本身**：`\|\|ad.qq.com^` 会写成 `*.ad.qq.com`，而精确主机（`\|domain\|`）写成裸域名行 `domain`。关键词与正则规则无法用单行星号表达，直接丢弃并计入报告。 |
 | **整目录原子发布** | 产物先落在暂存目录并通过清单校验，再整体替换 `dist/`；中途失败不会产生新旧混杂，配置里删掉的输出文件也不会残留。 |
@@ -166,10 +209,12 @@ java -jar build/libs/adfs-*-all.jar -c config/application.yaml
 
 | 路径 | 内容 |
 |:-----|:-----|
-| `dist/` | 本轮产物（14 个规则文件，带文件头） |
+| `dist/` | 本轮产物（17 个规则文件，带文件头） |
 | `logs/adfs.log` | 运行日志，按天滚动保留 30 天 |
 | `.dist.adfs.lock` | 运行锁，防止并发写同一输出目录 |
-| `rules-src/private.txt` | 本地补充规则，作为输入参与合并 |
+| `rules-src/private.txt` | 本地补充规则（人工维护，作为输入参与合并） |
+| `rules-src/blockguard.txt` | BlockGuard 桌面程序推送的本地黑 / 白名单（作为输入参与合并） |
+| `rules-src/ad-qgg.txt` | AD-QGG 增量快照（只保留本仓未覆盖且不冲突的域名） |
 | `config/application.yaml` | 本订阅实例的实际配置 |
 | `config/application-example.yaml` | 配置示例，可作为自建订阅的起点 |
 | `docs/adblock.md` | AdGuard / uBO / ABP 语法对照，转换取舍的依据 |
@@ -201,7 +246,7 @@ java -jar build/libs/adfs-*-all.jar -c config/application.yaml
 ## 上游规则
 
 <details>
-<summary>点击查看 36 个远程上游 + 1 个本地补充</summary>
+<summary>点击查看 36 个远程上游 + 3 个本地规则源</summary>
 
 **AdGuard 官方过滤器（8）**
 
@@ -254,9 +299,11 @@ java -jar build/libs/adfs-*-all.jar -c config/application.yaml
 
 - [xndeye/adblock_list（easylist 产物）](https://raw.githubusercontent.com/xndeye/adblock_list/refs/heads/release/easylist.txt)
 
-**本地补充（1）**
+**本地补充（3）**
 
 - [`rules-src/private.txt`](rules-src/private.txt)：对上游规则的补充与修正，随仓库维护
+- [`rules-src/blockguard.txt`](rules-src/blockguard.txt)：BlockGuard 桌面程序推送的本地黑 / 白名单
+- [`rules-src/ad-qgg.txt`](rules-src/ad-qgg.txt)：AD-QGG 增量快照（裁剪自上游，只保留本仓未覆盖且不与白名单冲突的域名）
 
 </details>
 
@@ -288,6 +335,7 @@ java -jar build/libs/adfs-*-all.jar -c config/application.yaml
 
 元素隐藏规则（cosmetic）与网络请求规则（URL）在不同客户端里的支持度、更新频率都不同，拆分后订阅方可以只取需要的一类；
 同时 `@@` 放行只写入 URL 文件，元素文件保持纯 cosmetic，避免客户端把放行规则应用范围扩大。
+已经启用 DNS 拦截时，URL 部分优先用 `.supplement.txt`（再由 `dns.txt` 承担纯域名规则）；不使用 DNS 时用 `.url.txt`。
 
 </details>
 
@@ -320,7 +368,7 @@ java -jar build/libs/adfs-*-all.jar -c config/application.yaml
 - 规则会随上游更新而变动，个别站点可能出现误杀。遇到误杀请先确认来源：可在运行日志中查看规则所属上游，再用 `adfs.input[].exclude` 做源级排除。
 - 本项目仅用于个人学习与自建订阅，不对规则的完整性、时效性与适用性作任何担保。
 
-> 本文档依据 `main` 分支当前实现编写，最近一次核对：2026-11-05。
+> 本文档依据 `main` 分支当前实现编写，最近一次核对：2026-12-22。
 
 [issue-new]: https://github.com/ALLOVERleng/ad-filters-subscriber/issues/new/choose
 [easylist-url-raw]: https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/easylist.url.txt
@@ -328,16 +376,25 @@ java -jar build/libs/adfs-*-all.jar -c config/application.yaml
 [easylist-element-raw]: https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/easylist.element.txt
 [easylist-element-ghproxy]: https://ghproxy.net/https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/easylist.element.txt
 [easylist-element-jsdelivr]: https://gcore.jsdelivr.net/gh/ALLOVERleng/ad-filters-subscriber@release/easylist.element.txt
+[easylist-supplement-raw]: https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/easylist.supplement.txt
+[easylist-supplement-ghproxy]: https://ghproxy.net/https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/easylist.supplement.txt
+[easylist-supplement-jsdelivr]: https://gcore.jsdelivr.net/gh/ALLOVERleng/ad-filters-subscriber@release/easylist.supplement.txt
 [ubo-url-raw]: https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/ubo.url.txt
 [ubo-url-ghproxy]: https://ghproxy.net/https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/ubo.url.txt
 [ubo-element-raw]: https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/ubo.element.txt
 [ubo-element-ghproxy]: https://ghproxy.net/https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/ubo.element.txt
 [ubo-element-jsdelivr]: https://gcore.jsdelivr.net/gh/ALLOVERleng/ad-filters-subscriber@release/ubo.element.txt
+[ubo-supplement-raw]: https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/ubo.supplement.txt
+[ubo-supplement-ghproxy]: https://ghproxy.net/https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/ubo.supplement.txt
+[ubo-supplement-jsdelivr]: https://gcore.jsdelivr.net/gh/ALLOVERleng/ad-filters-subscriber@release/ubo.supplement.txt
 [abp-url-raw]: https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/abp.url.txt
 [abp-url-ghproxy]: https://ghproxy.net/https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/abp.url.txt
 [abp-element-raw]: https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/abp.element.txt
 [abp-element-ghproxy]: https://ghproxy.net/https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/abp.element.txt
 [abp-element-jsdelivr]: https://gcore.jsdelivr.net/gh/ALLOVERleng/ad-filters-subscriber@release/abp.element.txt
+[abp-supplement-raw]: https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/abp.supplement.txt
+[abp-supplement-ghproxy]: https://ghproxy.net/https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/abp.supplement.txt
+[abp-supplement-jsdelivr]: https://gcore.jsdelivr.net/gh/ALLOVERleng/ad-filters-subscriber@release/abp.supplement.txt
 [dns-raw]: https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/dns.txt
 [dns-ghproxy]: https://ghproxy.net/https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/dns.txt
 [hosts-raw]: https://raw.githubusercontent.com/ALLOVERleng/ad-filters-subscriber/refs/heads/release/hosts.txt

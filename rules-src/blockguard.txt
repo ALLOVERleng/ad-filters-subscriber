@@ -1,7 +1,0 @@
-! Title: BlockGuard local rules
-! Description: Local black/white rules maintained by BlockGuard.
-! Entries: 3 (block 0, allow 3)
-
-@@||loc.cc^
-@@||nun.loc.cc^
-@@||sta-volc.xiaohuanxiong.com^
